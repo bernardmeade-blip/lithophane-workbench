@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#19231e"><title>Lithophane Workbench v1.2</title>
+<style>*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#ecefe9;color:#18261f;font:16px/1.45 "Segoe UI",Arial,sans-serif}button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #477cbd;outline-offset:3px}header{background:#19251f;color:#f8faf5;height:68px;display:flex;justify-content:space-between;align-items:center;padding:0 clamp(18px,4vw,76px)}.brand{font-size:20px;font-weight:650;letter-spacing:-.5px;display:flex;align-items:center;gap:12px}.brand i{font:29px Georgia;color:#e1ac6a}.local{font-size:14px;color:#ced8d0}main{max-width:1600px;margin:auto;padding:clamp(16px,3vw,48px);display:grid;grid-template-columns:minmax(0,1fr) minmax(305px,350px);align-items:start;gap:24px}.preview,aside{border:1px solid #cdd3cb;border-radius:14px;overflow:hidden;background:#fafbf7}.preview-head,.caption,.side-head,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}.preview-head,.caption{padding:18px 20px}.preview-head h1,aside h2{font-size:21px;line-height:1.1;letter-spacing:-.65px;margin:0}.tabs{display:flex;border:1px solid #d5dad1;border-radius:8px;padding:3px;background:#edf0e9}.tabs button{border:0;background:transparent;padding:6px 11px;border-radius:5px;color:#44534b;font-size:14px}.tabs [aria-pressed=true]{color:white;background:#334b3f}.stage{height:clamp(350px,58vh,670px);background-color:#26312d;background-image:radial-gradient(ellipse at center,#80826b44,transparent 67%),radial-gradient(#b4c4ab2c .8px,transparent .9px);background-size:auto,16px 16px;display:flex;align-items:center;justify-content:center;padding:30px;overflow:hidden}.mount{display:flex;box-shadow:0 13px 40px #060a08a0,0 0 35px #ffe6ae24;border:1px solid #ffeacb66}.mount canvas{display:block;width:100%;height:100%}.caption{font-size:14px;min-height:68px}.caption strong{display:block;font-weight:600;font-size:16px;overflow-wrap:anywhere}.caption span,.side-head span,small,#estimate{color:#526456;font-size:13px}.caption span{text-align:right}.side-head span{font-family:Consolas,monospace}aside{padding:22px}.import,#save{width:100%;border-radius:7px;font-weight:600;padding:11px 12px}.import{background:#f1f5ed;color:#304f3c;border:1px solid #b8c7b7;margin:18px 0 2px}.import:hover{background:#e5ecdf}.group{border-top:1px solid #dce1d8;margin-top:16px;padding-top:14px}h3,.line{font-size:15px;font-weight:650;margin:0 0 9px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{font-size:14px}.field,select{background:white;border:1px solid #c5cfc4;border-radius:6px}.field{margin-top:4px;display:flex;align-items:center;padding:6px 9px;gap:3px}.field input,.field output{font-size:16px;border:0;background:transparent;width:100%;min-width:0;color:#203227}.field b{font:13px Consolas,monospace;color:#617264}.derived{background:#eef2ec}small{display:block;margin-top:4px}.line output{font:14px Consolas,monospace}input[type=range],select{width:100%}input[type=range]{accent-color:#536d4e}select{padding:8px;color:#203227}.export{margin-top:20px}#estimate{display:block;margin-bottom:7px;font-family:Consolas,monospace}#save{background:#335540;color:white;border:0}#save:hover{background:#284831}#save:disabled{opacity:.5}#message{margin:9px 0 0;font-size:14px;color:#445746}#message:empty{display:none}#message.error{color:#953721}@media(max-width:800px){main{grid-template-columns:1fr;gap:15px}.stage{height:46vh;min-height:240px}.preview-head,.caption{padding:12px}.preview-head h1{font-size:18px}.local{display:none}.tabs button{padding:5px 8px}.brand{font-size:18px}header{height:54px}}@media(max-width:380px){.preview-head{align-items:flex-start;flex-direction:column}}
+[hidden]{display:none!important}
+.shape-label{display:block;margin-bottom:4px}
+#shape{margin-bottom:12px}
+#wrapInfo{margin-top:8px}
+.mount.curved{border:0;box-shadow:none;filter:drop-shadow(0 8px 12px #14201870)}
+
+.stage{position:relative;padding:0;touch-action:none;cursor:grab}.stage:active{cursor:grabbing}
+.mount{width:100%;height:100%;box-shadow:none;border:0}
+#sceneControls{padding:14px 20px;background:#f2f5ef;border-bottom:1px solid #dae0d6}
+.toolstrip{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#resetView,#resetLight{background:white;color:#334b3f;border:1px solid #c5cfc4;border-radius:6px;padding:6px 10px;font-size:14px}
+#sceneControls summary{cursor:pointer;font-size:14px;margin-top:8px;color:#334b3f}
+.controlsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px 0}
+.controlsGrid input{display:block}.controlsGrid output{font:12px Consolas,monospace}
+#capSettings label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+#capSettings input{width:76px;min-width:0;padding:5px 7px;border:1px solid #c5cfc4;border-radius:5px}
+@media(max-width:520px){.controlsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#sceneControls{padding:12px}}
+
+#wrapField{display:block;margin:0 0 12px}
+#wrapField .field{max-width:120px}
+#capSettings input[type=checkbox]{width:auto}
+#ornamentGroup label{display:block}
+</style>
+</head>
+<body>
+<header><div class="brand"><i aria-hidden="true">◩</i> Lithophane Workbench v1.2</div><span class="local">On-device processing</span></header>
+<main>
+<section class="preview" aria-label="Panel preview">
+<div class="preview-head"><h1>Panel preview</h1><div class="tabs" aria-label="Preview mode"><button data-mode="backlit" aria-pressed="true">Backlit</button><button data-mode="relief" aria-pressed="false">Relief</button><button data-mode="original" aria-pressed="false">Original</button></div></div>
+<div class="stage" id="stage"><div class="mount" id="mount"><canvas id="view" aria-label="Preview of the current image"></canvas></div></div>
+<div id="sceneControls">
+<div class="toolstrip"><div class="tabs" aria-label="Drag action"><button id="orbit" aria-pressed="true">Rotate object</button><button id="lamp" aria-pressed="false">Move light</button></div><button id="resetView">Reset view</button></div>
+<small id="gesture">Drag the preview to turn and tilt the panel.</small>
+<details><summary>View and light controls</summary><div class="controlsGrid">
+<label>Turn <output id="yawOut"></output><input id="yaw" type="range" min="-180" max="180" value="0"></label>
+<label>Tilt <output id="tiltOut"></output><input id="tilt" type="range" min="-90" max="90" value="8"></label>
+<label>Zoom <output id="zoomOut"></output><input id="zoom" type="range" min="50" max="200" value="100"></label>
+<label>Light left / right<input id="lightX" type="range" min="-200" max="200" value="0"></label>
+<label>Light front / back<input id="lightY" type="range" min="-200" max="200" value="0"></label>
+<label>Light height<input id="lightZ" type="range" min="-200" max="200" value="0"></label>
+</div><button id="resetLight">Reset light</button></details>
+</div>
+<div class="caption"><div><strong id="fileName">Alpine lake</strong><small id="fileMeta">Built-in sample</small></div><span id="previewInfo">Simulated backlight</span></div>
+</section>
+<aside><div class="side-head"><h2>Panel setup</h2></div>
+<button id="import" class="import">＋ &nbsp; Import photo</button><input type="file" id="file" accept="image/*" hidden>
+<div class="group"><h3>Dimensions</h3>
+<label class="shape-label" for="shape">Shape</label>
+<select id="shape"><option value="flat">Flat panel</option><option value="cylinder">Cylinder</option><option value="ornament">Christmas ornament</option></select>
+<label id="wrapField" hidden>Wrap (%) <span class="field"><input id="wrap" type="number" min="1" max="100" step="1" value="100"></span><small>50% gives a half cylinder. 100% closes the seam.</small></label>
+<div class="pair"><label><span id="sizeLabel">Width</span> <span class="field"><input id="width" type="number" min="5" max="300" step="any" value="120"><b>mm</b></span></label>
+<label><span id="heightLabel">Height</span> <span class="field derived"><output id="height"></output><b>mm</b></span></label></div><small id="aspectNote">Height follows the photo’s aspect ratio.</small>
+</div>
+<div id="ornamentGroup" class="group" hidden><h3>Tealight fitting</h3><label>Bottom opening diameter (mm)<span class="field"><input id="teaHole" type="number" min="5" step="any" value="40"></span></label>
+<small>For a battery LED tealight. Measure its widest point and allow fitting clearance. The opening lets the globe sit over the light. Secure the light separately for hanging.</small></div>
+<small id="wrapInfo" hidden></small>
+<div id="capGroup" class="group" hidden><h3>End caps</h3>
+<div class="pair"><label><input id="capTop" type="checkbox"> Top cap</label><label><input id="capBottom" type="checkbox"> Bottom cap</label></div>
+<div id="capSettings" hidden>
+<label>Cap thickness (mm)<input id="capThickness" type="number" min=".2" max="15" step="any" value="1.6"></label>
+<label id="topHoleLabel">Top opening diameter (mm)<input id="topHole" type="number" min="0" step="any" value="0"></label>
+<label id="lightPortOption"><span><input type="checkbox" id="usePort"> Add bottom light opening</span></label>
+<label id="bottomHoleLabel">Bottom opening diameter (mm)<input id="bottomHole" type="number" min="0.1" step="any" value="20"></label>
+<small>Partial wraps place the circular light opening inside the bottom cap. A top opening follows the wrap angle.</small>
+</div></div>
+<div class="group"><h3>Panel thickness</h3><div class="pair"><label>Highlights <span class="field"><input id="thin" type="number" min=".2" max="10" step="any" value="0.8"><b>mm</b></span></label>
+<label>Shadows <span class="field"><input id="thick" type="number" min=".2" max="15" step="any" value="3.2"><b>mm</b></span></label></div></div>
+<div class="group"><label class="line" for="tone">Midtone brightness <output id="toneValue">1.00×</output></label><input id="tone" type="range" min=".5" max="2" step=".05" value="1"></div>
+<div class="group"><label class="line" for="pitch">Mesh spacing</label><select id="pitch"><option value=".5">0.50 mm · Coarse</option><option value=".3" selected>0.30 mm · Standard</option><option value=".2">0.20 mm · Fine</option></select></div>
+<div class="export"><span id="estimate"></span><button id="save">Download STL</button><p id="message" role="status" aria-live="polite"></p></div>
+</aside></main>
+<script>"use strict";
+const PanelMesh = (() => {
+  function layout(size, aspect, thin, thick, pitch, shape="flat", options={}) {
+    if (!["flat","half","full","cylinder","ornament"].includes(shape)) throw new Error("Choose a panel shape.");
+    const wrap=shape==="cylinder"?options.wrap:shape==="half"?50:100;
+    if(!Number.isFinite(wrap)||wrap<1||wrap>100)throw new Error("Choose a wrap from 1 to 100%.");
+    const angle=2*Math.PI*wrap/100, closed=wrap===100;
+    const radius = shape === "flat" ? 0 : size/2;
+    const width = shape === "flat" ? size : radius*angle;
+    const height = shape==="ornament"?size:width/aspect;
+    if (![size, height, thin, thick, pitch].every(Number.isFinite) || size < 5 || size > 300 || height < 1 || height > 300)
+      throw new Error("Choose dimensions from 5–300 mm that give a panel height from 1–300 mm.");
+    if (thin < 0.2 || thin > 10 || thick > 15 || thick <= thin)
+      throw new Error("Use 0.2–10 mm for highlights and a larger shadow thickness up to 15 mm.");
+    if (pitch <= 0) throw new Error("Choose a positive mesh spacing.");
+    if(shape==="ornament")return ornamentLayout(size,thin,thick,pitch,options);
+    const columns = Math.max(shape === "flat" ? 1 : 12, Math.ceil(width/pitch));
+    const nx = columns + (shape!=="flat" && closed ? 0 : 1), ny = Math.ceil(height/pitch)+1;
+    const caps=shape==="flat"?{}:options;
+    const capThickness=caps.thickness??1.6;
+    const totalHeight=height+(caps.top?capThickness:0)+(caps.bottom?capThickness:0);
+    let triangles = shape === "flat" ? 2*(nx-1)*(ny-1) + 6*(nx+ny-2)
+      : 4*columns*ny + (!closed ? 4*(ny-1) : 0);
+    for(const end of ["top","bottom"]){
+      if(!caps[end])continue;
+      const hole=caps[end+"Hole"]??0;
+      if(!Number.isFinite(capThickness)||capThickness<.2||capThickness>15)throw new Error("Choose a cap thickness from 0.2 to 15 mm.");
+      if(!Number.isFinite(hole)||hole<0||hole>=size)throw new Error("The "+end+" opening must be smaller than the inner diameter. Use 0 for a solid cap.");
+      if(end==="bottom" && hole && !closed){
+        const sine=Math.sin(Math.min(Math.PI,angle)/2);
+        const limit=size*sine/(1+sine);
+        if(hole>=limit)throw new Error("For this wrap, use a bottom opening smaller than "+limit.toFixed(1)+" mm.");
+        const steps=Math.max(32,Math.ceil(radius/pitch));
+        triangles+=8*columns+16*steps+4;
+      }else triangles+=(hole?8:4)*columns+(!closed?8:0);
+    }
+    const bytes = 84 + 50*triangles;
+    if (bytes > 100000000) throw new Error("This mesh exceeds 100 MB. Use coarser spacing or reduce the width.");
+    return {shape, size, radius, angle, closed, wrap, pitch, width, height, totalHeight, caps, capThickness, thin, thick, nx, ny, triangles, bytes};
+  }
+  function depth(r,g,b,thin,thick,tone) {
+    const luma = (0.2126*r + 0.7152*g + 0.0722*b)/255;
+    return thick - (thick-thin)*Math.pow(luma,1/tone);
+  }
+  function encode(m, rgba, tone) {
+    const {triangles,bytes} = m;
+    const buffer = new ArrayBuffer(bytes), out = new DataView(buffer);
+    out.setUint32(80, triangles, true);
+    let offset = 84;
+    function triple(x,y,z) {
+      for (const v of [x,y,z]) { out.setFloat32(offset,v,true); offset+=4; }
+    }
+    function facet(a,b,c) {
+      const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2];
+      const vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];
+      const x=uy*vz-uz*vy, y=uz*vx-ux*vz, z=ux*vy-uy*vx, length=Math.hypot(x,y,z);
+      triple(x/length,y/length,z/length);
+      for(const p of [a,b,c]) triple(p[0],p[1],p[2]);
+      offset+=2;
+    }
+    visitFaces(m,rgba,tone,facet);
+    return buffer;
+  }
+  function visitFaces(m,rgba,tone,facet) {
+    const {width,height,thin,thick,nx,ny}=m;
+    function point(i,j) {
+      const k=4*((ny-1-j)*nx+i);
+      return [i*width/(nx-1),j*height/(ny-1),depth(rgba[k],rgba[k+1],rgba[k+2],thin,thick,tone)];
+    }
+    if(m.shape==="ornament"){writeOrnament(m,rgba,tone,facet);return;}
+    if (m.shape !== "flat") {
+      writeCurvedWall(m,rgba,tone,facet);
+      return;
+    }
+    // Walk the perimeter counterclockwise as seen from the image side.
+    const centre=[width/2,height/2,0];
+    function closeEdge(a,b) {
+      const p=[a[0],a[1],0], q=[b[0],b[1],0];
+      facet(p,q,b); facet(p,b,a); facet(centre,q,p);
+    }
+    let lower=Array.from({length:nx},(_,i)=>point(i,0));
+    for(let j=0;j<ny-1;j++) {
+      const upper=Array.from({length:nx},(_,i)=>point(i,j+1));
+      for(let i=0;i<nx-1;i++) {
+        facet(lower[i],lower[i+1],upper[i+1],true); facet(lower[i],upper[i+1],upper[i],true);
+        if(j===0) closeEdge(lower[i],lower[i+1]);
+        if(j===ny-2) closeEdge(upper[i+1],upper[i]);
+      }
+      closeEdge(upper[0],lower[0]); closeEdge(lower[nx-1],upper[nx-1]);
+      lower=upper;
+    }
+  }
+  function writeCurvedWall(m,rgba,tone,facet) {
+    const {nx,ny,radius,height,angle,thin,thick}=m;
+    const full=m.closed, segments=full?nx:nx-1;
+    const directions=Array.from({length:nx},(_,i)=>{
+      const a=angle*(i/segments-.5);
+      return [Math.sin(a),-Math.cos(a)];
+    });
+    function row(j) {
+      const z=height*j/(ny-1)+(m.caps.bottom?m.capThickness:0);
+      return directions.map(([x,y],i)=>{
+        const k=4*((ny-1-j)*nx+i);
+        const outer=radius+depth(rgba[k],rgba[k+1],rgba[k+2],thin,thick,tone);
+        return {inside:[radius*x,radius*y,z], outside:[outer*x,outer*y,z]};
+      });
+    }
+    function quad(a,b,c,d,photo=false){ facet(a,b,c,photo); facet(a,c,d,photo); }
+    function cap(ring,end){
+      const top=end==="top",dz=(top?1:-1)*m.capThickness;
+      const hole=(m.caps[end+"Hole"]||0)/2;
+      if(!top && hole && !full){partialBase(m,ring,hole,facet);return;}
+      const face=top?facet:(a,b,c)=>facet(c,b,a);
+      const patch=(a,b,c,d)=>{face(a,b,c);face(a,c,d);};
+      const raised=p=>[p[0],p[1],p[2]+dz];
+      const section=ring.map((p,i)=>{
+        const h=[directions[i][0]*hole||0,directions[i][1]*hole||0,p.inside[2]];
+        return {o:p.outside,r:p.inside,h,O:raised(p.outside),R:raised(p.inside),H:raised(h)};
+      });
+      for(let i=0;i<segments;i++){
+        const a=section[i],b=section[(i+1)%nx];
+        patch(a.o,b.o,b.O,a.O);
+        patch(a.O,b.O,b.R,a.R);
+        if(hole){
+          patch(a.R,b.R,b.H,a.H);
+          patch(b.r,a.r,a.h,b.h);
+          patch(b.h,a.h,a.H,b.H);
+        }else{
+          face(a.R,b.R,a.H);face(b.r,a.r,a.h);
+        }
+      }
+      if(!full){
+        const a=section[0],b=section[nx-1];
+        patch(a.h,a.r,a.R,a.H);patch(a.r,a.o,a.O,a.R);
+        patch(b.r,b.h,b.H,b.R);patch(b.o,b.r,b.R,b.O);
+      }
+    }
+    let lower=row(0);
+    if(m.caps.bottom)cap(lower,"bottom");
+    for(let j=1;j<ny;j++){
+      const upper=row(j);
+      for(let i=0;i<segments;i++){
+        const next=(i+1)%nx;
+        const a=lower[i],b=lower[next],c=upper[next],d=upper[i];
+        quad(a.outside,b.outside,c.outside,d.outside,true);
+        quad(b.inside,a.inside,d.inside,c.inside);
+        if(j===1 && !m.caps.bottom) quad(a.inside,b.inside,b.outside,a.outside);
+        if(j===ny-1 && !m.caps.top) quad(d.outside,c.outside,c.inside,d.inside);
+      }
+      if(!full){
+        const left=lower[0],upLeft=upper[0],right=lower[nx-1],upRight=upper[nx-1];
+        quad(left.inside,left.outside,upLeft.outside,upLeft.inside);
+        quad(right.outside,right.inside,upRight.inside,upRight.outside);
+      }
+      lower=upper;
+    }
+    if(m.caps.top)cap(lower,"top");
+  }
+  // A partial cap carries a complete circular opening inside the sector.
+  function partialBase(m,ring,hole,facet){
+    const steps=Math.max(32,Math.ceil(m.radius/m.pitch));
+    const rim=ring.map(p=>p.inside), n=rim.length;
+    const first=rim[0],last=rim[n-1],z=first[2];
+    for(let k=1;k<=steps;k++)rim.push([last[0]*(1-k/steps),last[1]*(1-k/steps),z]);
+    for(let k=1;k<steps;k++)rim.push([first[0]*k/steps,first[1]*k/steps,z]);
+    const centreY=-m.radius/(1+Math.sin(Math.min(Math.PI,m.angle)/2));
+    const down=p=>[p[0],p[1],0];
+    const quad=(a,b,c,d)=>{facet(a,b,c);facet(a,c,d);};
+    const inner=rim.map(p=>{
+      const dx=p[0],dy=p[1]-centreY,k=hole/Math.hypot(dx,dy);
+      return [dx*k,centreY+dy*k,z];
+    });
+    for(let i=0;i<rim.length;i++){
+      const j=(i+1)%rim.length,a=rim[i],b=rim[j],p=inner[i],q=inner[j];
+      quad(a,b,q,p);quad(down(p),down(q),down(b),down(a));
+      quad(down(q),down(p),p,q);
+      if(i>=n-1){quad(down(a),down(b),b,a);continue;}
+      const u=ring[i].outside,v=ring[j].outside;
+      quad(down(u),down(v),v,u);quad(down(a),down(b),down(v),down(u));
+    }
+    const left=ring[0],right=ring[n-1];
+    quad(down(left.inside),down(left.outside),left.outside,left.inside);
+    quad(down(right.outside),down(right.inside),right.inside,right.outside);
+  }
+
+  function ornamentLayout(size,thin,thick,pitch,options){
+    const opening=options.teaHole??40, radius=size/2;
+    if(size<35 || !Number.isFinite(opening)||opening<5||opening>size-6)
+      throw new Error("Use a globe inner diameter of at least 35 mm and an opening from 5 mm to 6 mm below that diameter.");
+    const neck=Math.min(7,radius*.24),eye=5.5,eyeDepth=2.2;
+    const start=Math.asin(opening/size),end=Math.PI-Math.asin(neck/radius);
+    const height=radius*(Math.cos(start)-Math.cos(end));
+    const totalHeight=height+2+eye*1.7;
+    const width=Math.PI*size;
+    const nx=8*Math.ceil(Math.max(32,width/pitch)/8);
+    const ny=1+Math.ceil(radius*(end-start)/pitch);
+    const archSegments=32, eyeSegments=archSegments+3;
+    const baseSteps=16, sideSteps=5;
+    // Shell, foot rim, closed inside crown, transition to the eye, then the eyelet.
+    const triangles=4*nx*(ny-1)+4*nx+4+8*eyeSegments-2+4*(baseSteps-1+2*(sideSteps-1));
+    const bytes=84+50*triangles;
+    if(bytes>100000000)throw new Error("Use coarser mesh spacing or a smaller ornament to stay under 100 MB.");
+    return {shape:"ornament",size,radius,thin,thick,pitch,opening,start,end,height,totalHeight,width,nx,ny,
+      eye,eyeDepth,archSegments,baseSteps,sideSteps,caps:options,triangles,bytes};
+  }
+  function writeOrnament(m,rgba,tone,facet){
+    const {nx,ny,radius,start,end,eye,eyeDepth}=m;
+    const directions=Array.from({length:nx},(_,i)=>{
+      const angle=2*Math.PI*(i/nx-.5);
+      return [Math.sin(angle),-Math.cos(angle)];
+    });
+    const quad=(a,b,c,d,photo=false)=>{facet(a,b,c,photo);facet(a,c,d,photo);};
+    function row(j){
+      const phi=start+(end-start)*j/(ny-1),axis=-radius*Math.cos(phi);
+      const z=radius*(Math.cos(start)-Math.cos(phi)),r=radius*Math.sin(phi);
+      return directions.map(([x,y],i)=>{
+        const k=4*((ny-1-j)*nx+i),t=depth(rgba[k],rgba[k+1],rgba[k+2],m.thin,m.thick,tone);
+        const ro=Math.sqrt((radius+t)**2-axis**2);
+        return {outer:[ro*x,ro*y,z],inner:[r*x,r*y,z]};
+      });
+    }
+    let lower=row(0);
+    for(let j=1;j<ny;j++){
+      const upper=row(j);
+      for(let i=0;i<nx;i++){
+        const k=(i+1)%nx,a=lower[i],b=lower[k],c=upper[k],d=upper[i];
+        quad(a.outer,b.outer,c.outer,d.outer,true);
+        quad(b.inner,a.inner,d.inner,c.inner);
+        if(j===1)quad(a.inner,b.inner,b.outer,a.outer);
+      }
+      lower=upper;
+    }
+    // Loft the crown directly onto the rectangular underside of a vertical pierced eye.
+    const base=m.height+2,centreZ=base+.7*eye;
+    const corners=[[-eye,eyeDepth,base],[-eye,-eyeDepth,base],[eye,-eyeDepth,base],[eye,eyeDepth,base]];
+    const ceiling=[0,0,m.height];
+    for(let side=0;side<4;side++){
+      const a=corners[side],b=corners[(side+1)%4];
+      const first=nx/8+side*nx/4;
+      for(let k=0;k<nx/4;k++){
+        const i=(first+k)%nx,j=(i+1)%nx;
+        facet(lower[i].outer,lower[j].outer,a);
+        facet(lower[j].inner,lower[i].inner,ceiling);
+      }
+      facet(lower[(first+nx/4)%nx].outer,b,a);
+    }
+    const profile=[[-eye,base],[eye,base]];
+    for(let k=0;k<=m.archSegments;k++){
+      const t=k*Math.PI/m.archSegments;
+      profile.push([eye*Math.cos(t),centreZ+eye*Math.sin(t)]);
+    }
+    const loop=profile.map(([x,z])=>{
+      const angle=Math.atan2(z-centreZ,x),hx=2.8*Math.cos(angle),hz=centreZ+2.8*Math.sin(angle);
+      return {front:[x,-eyeDepth,z],back:[x,eyeDepth,z],innerFront:[hx,-eyeDepth,hz],innerBack:[hx,eyeDepth,hz]};
+    });
+    for(let i=0;i<loop.length;i++){
+      const a=loop[i],b=loop[(i+1)%loop.length];
+      // Subdivide the circular bore independently of the long, flat bottom edge.
+      const steps=i===0?m.baseSteps:(i===1||i===loop.length-1)?m.sideSteps:1;
+      const startAngle=Math.atan2(a.innerFront[2]-centreZ,a.innerFront[0]);
+      const finishAngle=Math.atan2(b.innerFront[2]-centreZ,b.innerFront[0]);
+      const sweep=(finishAngle-startAngle+2*Math.PI)%(2*Math.PI);
+      facet(a.front,b.front,b.innerFront);facet(b.back,a.back,b.innerBack);
+      let front=a.innerFront,back=a.innerBack;
+      for(let j=1;j<=steps;j++){
+        const angle=startAngle+sweep*j/steps;
+        const x=2.8*Math.cos(angle),z=centreZ+2.8*Math.sin(angle);
+        const f=j===steps?b.innerFront:[x,-eyeDepth,z],g=j===steps?b.innerBack:[x,eyeDepth,z];
+        facet(a.front,f,front);facet(a.back,back,g);
+        quad(front,f,g,back);front=f;back=g;
+      }
+      if(i!==0)quad(b.front,a.front,a.back,b.back);
+    }
+  }
+  return {layout,depth,encode,visitFaces};
+})();
+if (typeof module !== "undefined") module.exports = PanelMesh;
+</script><script>"use strict";
+// A deterministic illustrated sample keeps the editor usable offline.
+function alpineSample() {
+  const c=document.createElement("canvas"); c.width=1000; c.height=720;
+  const g=c.getContext("2d"), w=c.width,h=c.height;
+  let seed=9250;
+  function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296;}
+  function grey(v){return "rgb("+[v,v,v].join(",")+")";}
+  const sky=g.createLinearGradient(0,0,0,480);
+  sky.addColorStop(0,"#777d80");sky.addColorStop(.8,"#f5eddb");sky.addColorStop(1,"#faf6e9");
+  g.fillStyle=sky;g.fillRect(0,0,w,h);
+  g.fillStyle="#fff8e5";g.beginPath();g.arc(745,160,58,0,Math.PI*2);g.fill();
+  function ridge(points,noise,base,snow){
+    const heights=[];
+    for(let x=0,seg=1;x<=w;x++){
+      while(seg<points.length-1 && x>points[seg][0])seg++;
+      const a=points[seg-1],b=points[seg],t=(x-a[0])/(b[0]-a[0]);
+      heights.push(a[1]+(b[1]-a[1])*t+noise*(Math.sin(x*.044)+.52*Math.sin(x*.167)+.26*Math.sin(x*.39)));
+    }
+    g.fillStyle=grey(base);g.beginPath();g.moveTo(0,h);
+    heights.forEach((y,x)=>g.lineTo(x,y));g.lineTo(w,h);g.fill();
+    if(snow)for(let x=0;x<w;x++){
+      const y=heights[x],slope=(heights[Math.min(w,x+8)]-heights[Math.max(0,x-8)])/16;
+      const top=Math.max(0,Math.min(1,(400-y)/144)),length=(16+75*top)*(1+.55*Math.sin(x*.065))*(.48+rnd()*.6);
+      g.strokeStyle=grey(Math.round(Math.min(248,base+28+top*45+Math.max(0,slope)*20)));
+      g.beginPath();g.moveTo(x,y);g.lineTo(x-length*.39,y+length);g.stroke();
+    }
+    return heights;
+  }
+  ridge([[0,330],[80,300],[138,328],[242,204],[300,271],[381,218],[449,293],[530,175],[621,281],[681,245],[780,321],[905,212],[1000,263]],4,168,true);
+  ridge([[0,320],[76,285],[135,314],[240,238],[278,196],[312,236],[350,211],[421,301],[465,276],[540,354],[623,290],[664,306],[720,269],[815,356],[910,302],[1000,331]],5,119,true);
+  const far=ridge([[0,345],[120,387],[230,364],[365,422],[520,387],[665,414],[820,362],[1000,350]],3,99,false);
+  function tree(x,y,size,v) {
+    g.fillStyle=grey(v);g.beginPath();g.moveTo(x,y-size);g.lineTo(x-size*.17,y-size*.42);g.lineTo(x-size*.09,y-size*.47);
+    g.lineTo(x-size*.24,y);g.lineTo(x+size*.24,y);g.lineTo(x+size*.09,y-size*.47);g.lineTo(x+size*.17,y-size*.42);g.closePath();g.fill();
+  }
+  for(let x=0;x<w;x+=3+rnd()*4)tree(x,far[x|0]+5,7+rnd()*16,91);
+  const shore=455;
+  g.save();g.translate(0,shore*2);g.scale(1,-1);
+  g.drawImage(c,0,0,w,shore,0,0,w,shore);g.restore();
+  g.fillStyle="rgba(160,173,177,.28)";g.fillRect(0,shore,w,h-shore);
+  for(let i=0;i<3200;i++){const y=shore+rnd()*(h-shore);g.fillStyle="rgba(237,239,226,"+(rnd()*.43)+")";g.fillRect(rnd()*w,y,2+rnd()*(5+(y-shore)*.11),.7+rnd());}
+  const bank=ridge([[0,386],[70,423],[150,466],[263,492],[373,514],[456,532],[0+w,725]],2,62,false);
+  // Expose the lake to the right of a tapering wooded headland.
+  // The diagonal bank gives the print a continuous dark foreground.
+  for(let x=0;x<410;x+=3+rnd()*8)tree(x,bank[x|0]+4,10+(1-x/460)*(20+rnd()*76),39+(rnd()*20|0));
+  return c;
+}
+</script><script>"use strict";
+// The interactive mesh uses the exporter's faces at a display resolution.
+function makeScene(m, rgba, tone) {
+  const ids=new Map(), points=[], triangles=[];
+  const flat=m.shape==="flat";
+  function vertex(p){
+    let index=ids.get(p);
+    if(index!==undefined)return index;
+    const [x,y,z]=p;
+    const position=flat?[x-m.width/2,-z,y-m.height/2]:[x,y,z-m.totalHeight/2];
+    const thickness=m.shape==="ornament"?Math.hypot(x,y,z-m.radius*Math.cos(m.start))-m.radius:
+      flat?z:Math.hypot(x,y)-m.radius;
+    position.push(Math.exp(-.74*Math.max(0,thickness-.65)));
+    index=points.length;points.push(position);ids.set(p,index);
+    return index;
+  }
+  PanelMesh.visitFaces(m,rgba,tone,(a,b,c,photo=false)=>{
+    const i=vertex(a),j=vertex(b),k=vertex(c);
+    const p=points[i],q=points[j],r=points[k];
+    const ux=q[0]-p[0],uy=q[1]-p[1],uz=q[2]-p[2];
+    const vx=r[0]-p[0],vy=r[1]-p[1],vz=r[2]-p[2];
+    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,mag=Math.hypot(nx,ny,nz);
+    triangles.push([i,j,k,nx/mag,ny/mag,nz/mag,photo]);
+  });
+  return {points,triangles,span:flat?Math.max(m.width,m.height,m.thick):Math.max(2*(m.radius+m.thick),m.totalHeight),
+    lampScale:flat?Math.max(m.width,m.height)/2:m.radius,height:m.totalHeight};
+}
+
+function cameraAxes(yaw,tilt){
+  const a=yaw*Math.PI/180,b=tilt*Math.PI/180;
+  const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+  return {right:[ca,sa,0],up:[-sa*sb,ca*sb,cb],eye:[sa*cb,-ca*cb,sb]};
+}
+function paintScene(ctx,scene,settings){
+  const {width:w,height:h}=ctx.canvas;
+  const {points,triangles,span,lampScale}=scene;
+  const {right,up,eye}=cameraAxes(settings.yaw,settings.tilt);
+  const pixelScale=.82*Math.min(w,h)/span*settings.zoom/100;
+  const lamp=[settings.lightX*lampScale/100,settings.lightY*lampScale/100,settings.lightZ*scene.height/200];
+  const dot=(p,v)=>p[0]*v[0]+p[1]*v[1]+p[2]*v[2];
+  const project=p=>[w/2+pixelScale*dot(p,right),h/2-pixelScale*dot(p,up),dot(p,eye)];
+  const projected=points.map(p=>{
+    const q=project(p),x=lamp[0]-p[0],y=lamp[1]-p[1],z=lamp[2]-p[2];
+    const distance=Math.max(.001,Math.hypot(x,y,z));
+    const power=1/(.7+.42*(distance/lampScale)**2);
+    q.push(Math.min(253,16+240*p[3]*Math.min(1.35,power)),x/distance,y/distance,z/distance,Math.min(1.3,power));
+    return q;
+  });
+  const frame=ctx.createImageData(w,h),pixels=frame.data;
+  const depth=new Float32Array(w*h);depth.fill(-Infinity);
+  for(const [i,j,k,nx,ny,nz,photo] of triangles){
+    if(nx*eye[0]+ny*eye[1]+nz*eye[2]<=0)continue;
+    const a=projected[i],b=projected[j],c=projected[k];
+    const dx=b[0]-a[0],dy=b[1]-a[1],ex=c[0]-a[0],ey=c[1]-a[1];
+    const det=dx*ey-dy*ex;
+    if(Math.abs(det)<1e-7)continue;
+    const x0=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0])-.5)),x1=Math.min(w-1,Math.floor(Math.max(a[0],b[0],c[0])-.5));
+    const y0=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1])-.5)),y1=Math.min(h-1,Math.floor(Math.max(a[1],b[1],c[1])-.5));
+    const transmitted=photo&&settings.mode==="backlit";
+    function shade(p){
+      if(transmitted)return p[3];
+      const diffuse=Math.max(0,nx*p[4]+ny*p[5]+nz*p[6]);
+      const fill=.16*Math.max(0,nx*-.30+ny*-.68+nz*.65);
+      return Math.min(252,255*(.24+fill+.68*diffuse*p[7]));
+    }
+    const va=shade(a),vb=shade(b)-va,vc=shade(c)-va;
+    for(let y=y0;y<=y1;y++){
+      const sy=y+.5-a[1],sx=x0+.5-a[0];
+      let u=(sx*ey-sy*ex)/det,v=(dx*sy-dy*sx)/det;
+      for(let x=x0;x<=x1;x++,u+=ey/det,v-=dy/det){
+        if(u<-.000001||v<-.000001||u+v>1.000001)continue;
+        const at=y*w+x,z=a[2]+u*(b[2]-a[2])+v*(c[2]-a[2]);
+        if(z<=depth[at])continue;
+        depth[at]=z;
+        const l=va+u*vb+v*vc,pixel=4*at;
+        pixels[pixel]=l;pixels[pixel+1]=l*(transmitted?.93:.97);
+        pixels[pixel+2]=l*(transmitted?.79:.9);pixels[pixel+3]=255;
+      }
+    }
+  }
+  ctx.putImageData(frame,0,0);
+  if(settings.markLight){
+    const [x,y]=project(lamp);
+    ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.strokeStyle="#302716";ctx.lineWidth=4;ctx.stroke();
+    ctx.strokeStyle="#ffd676";ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-11,y);ctx.lineTo(x+11,y);ctx.moveTo(x,y-11);ctx.lineTo(x,y+11);ctx.stroke();
+  }
+}
+</script><script>"use strict";
+const $=id=>document.getElementById(id);
+let source=alpineSample(), fileName="Alpine lake", mode="backlit", model=null, busy=false, requestId=0;
+const raster=document.createElement("canvas"), ctx=raster.getContext("2d",{willReadFrequently:true});
+const view=$("view"), display=view.getContext("2d");
+let scene=null, pendingFrame=0, dragMode="orbit";
+const cameraInputs=["yaw","tilt","zoom","lightX","lightY","lightZ"];
+let previousShape="flat";
+const sizes={flat:120,cylinder:60,ornament:80};
+function report(text,error=false){$("message").textContent=text;$("message").classList.toggle("error",error);}
+function sample(nx,ny,image=source){
+  raster.width=nx;raster.height=ny;ctx.fillStyle="white";ctx.fillRect(0,0,nx,ny);
+  ctx.imageSmoothingQuality="high";ctx.drawImage(image,0,0,nx,ny);
+  return ctx.getImageData(0,0,nx,ny);
+}
+function resetLight(){
+  $("lightX").value=mode==="relief"?-75:0;
+  $("lightY").value=mode==="relief"?-145:(model?.shape==="flat"?80:0);
+  $("lightZ").value=mode==="relief"?75:0;
+}
+function settings(){
+  const values=Object.fromEntries(cameraInputs.map(id=>[id,Number($(id).value)]));
+  return {...values,mode,markLight:dragMode==="lamp"};
+}
+function draw(){
+  pendingFrame=0;
+  const stage=$("stage");
+  const width=Math.max(1,stage.clientWidth),height=Math.max(1,stage.clientHeight);
+  const factor=Math.min(1,850/width,720/height);
+  const w=Math.max(1,Math.round(width*factor)),h=Math.max(1,Math.round(height*factor));
+  if(view.width!==w)view.width=w;
+  if(view.height!==h)view.height=h;
+  if(scene && mode!=="original")paintScene(display,scene,settings());
+  else{
+    display.clearRect(0,0,w,h);
+    const scale=.84*Math.min(w/source.width,h/source.height),sw=scale*source.width,sh=scale*source.height;
+    display.drawImage(source,(w-sw)/2,(h-sh)/2,sw,sh);
+  }
+}
+function queueDraw(){
+  $("yawOut").textContent=$("yaw").value+"°";
+  $("tiltOut").textContent=$("tilt").value+"°";
+  $("zoomOut").textContent=$("zoom").value+"%";
+  if(!pendingFrame)pendingFrame=requestAnimationFrame(draw);
+}
+function refreshView(){
+  $("sceneControls").hidden=!model || mode==="original";
+  $("previewInfo").textContent=!model?"Check panel settings":({backlit:"Simulated backlight",relief:"Surface shading",original:"Source image"})[mode];
+  queueDraw();
+}
+function buildScene(){
+  scene=null;
+  if(model){
+    const previewPitch=Math.max(Number($("pitch").value),model.width/210,model.height/155);
+    const m=PanelMesh.layout(model.size,source.width/source.height,model.thin,model.thick,previewPitch,model.shape,model.caps);
+    scene=makeScene(m,sample(m.nx,m.ny).data,Number($("tone").value));
+  }
+  refreshView();
+}
+function update(){
+  model=null;report("");$("estimate").textContent="";
+  const shape=$("shape").value,ratio=source.width/source.height;
+  const shapeChanged=shape!==previousShape;
+  if(shapeChanged){
+    const entered=$("width").valueAsNumber;
+    if(Number.isFinite(entered))sizes[previousShape]=entered;
+    $("width").value=sizes[shape];
+    previousShape=shape;
+  }
+  const size=$("width").valueAsNumber,wrap=$("wrap").valueAsNumber;
+  const ornament=shape==="ornament",cylinder=shape==="cylinder";
+  $("wrapField").hidden=!cylinder;$("ornamentGroup").hidden=!ornament;
+  $("aspectNote").textContent=ornament?"The photo wraps once around the globe, from the opening to the crown.":"Height follows the photo’s aspect ratio.";
+  $("sizeLabel").textContent=shape==="flat"?"Width":ornament?"Globe inner diameter":"Inner diameter";
+  $("heightLabel").textContent=ornament?"Overall height":"Photo height";
+  $("height").textContent="—";$("wrapInfo").hidden=true;
+  $("toneValue").textContent=Number($("tone").value).toFixed(2)+"×";
+  const caps={top:$("capTop").checked,bottom:$("capBottom").checked,thickness:$("capThickness").valueAsNumber,
+    topHole:$("topHole").valueAsNumber,bottomHole:$("usePort").checked?$("bottomHole").valueAsNumber:0,
+    wrap,teaHole:$("teaHole").valueAsNumber};
+  $("capGroup").hidden=!cylinder;$("capSettings").hidden=!caps.top&&!caps.bottom;
+  $("topHoleLabel").hidden=!caps.top;$("lightPortOption").hidden=!caps.bottom;
+  $("bottomHoleLabel").hidden=!caps.bottom||!$("usePort").checked;
+  try {
+    if(cylinder&&caps.bottom&&$("usePort").checked&&!(caps.bottomHole>0))throw Error("Enter a positive diameter for the bottom light opening.");
+    model=PanelMesh.layout(size,ratio,$("thin").valueAsNumber,$("thick").valueAsNumber,Number($("pitch").value),shape,caps);
+    $("height").textContent=(ornament?model.totalHeight:model.height).toFixed(1);
+    if(cylinder){
+      $("wrapInfo").hidden=false;
+      $("wrapInfo").textContent="Image arc "+model.width.toFixed(1)+" mm · "+(wrap*3.6).toFixed(1)+"° · Maximum outer diameter "+(size+2*model.thick).toFixed(1)+" mm.";
+      if(caps.top||caps.bottom)$("wrapInfo").textContent+=" Overall height with caps "+model.totalHeight.toFixed(1)+" mm.";
+    }
+    $("estimate").textContent=model.triangles.toLocaleString()+" triangles · "+(model.bytes/1e6).toFixed(1)+" MB";
+  } catch(e){report(e.message,true);}
+  if(shapeChanged)resetLight();
+  $("save").disabled=busy||!model;buildScene();
+}
+for(const input of document.querySelectorAll("aside input:not([type=file]),select"))input.addEventListener("input",update);
+for(const id of cameraInputs)$(id).oninput=queueDraw;
+$("resetView").onclick=()=>{$("yaw").value=0;$("tilt").value=8;$("zoom").value=100;queueDraw();};
+$("resetLight").onclick=()=>{resetLight();queueDraw();};
+for(const id of ["orbit","lamp"])$(id).onclick=()=>{
+  dragMode=id;
+  for(const tool of ["orbit","lamp"])$(tool).setAttribute("aria-pressed",String(tool===id));
+  $("gesture").textContent=id==="orbit"?"Drag the preview to turn and tilt the panel.":"Drag to move the light across this view. Adjust depth with the light controls.";
+  queueDraw();
+};
+let drag=null;
+const stage=$("stage");
+stage.onpointerdown=e=>{
+  if(!scene||mode==="original"||drag||e.button!==0)return;
+  stage.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:settings()};
+};
+stage.onpointermove=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,start=drag.start;
+  if(dragMode==="orbit"){
+    $("yaw").value=((start.yaw-dx*.55+540)%360+360)%360-180;
+    $("tilt").value=start.tilt+dy*.5;
+  }else{
+    const {right,up}=cameraAxes(start.yaw,start.tilt);
+    const scale=.82*Math.min(stage.clientWidth,stage.clientHeight)*start.zoom/100/scene.span;
+    for(const [i,id] of ["lightX","lightY","lightZ"].entries()){
+      const unit=i===2?scene.height/2:scene.lampScale;
+      $(id).value=start[id]+100*(dx*right[i]-dy*up[i])/(scale*unit);
+    }
+  }
+  queueDraw();
+};
+stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=e=>{if(drag?.id===e.pointerId)drag=null;};
+for(const b of document.querySelectorAll("[data-mode]"))b.onclick=()=>{
+  const changeLighting=mode!==b.dataset.mode && b.dataset.mode!=="original";
+  mode=b.dataset.mode;
+  if(changeLighting)resetLight();
+  for(const t of document.querySelectorAll("[data-mode]"))t.setAttribute("aria-pressed",String(t===b));
+  refreshView();
+};
+$("import").onclick=()=>$("file").click();
+async function openPhoto(file){
+  if(!file)return;
+  const id=++requestId, url=URL.createObjectURL(file);
+  try{
+    const photo=new Image();photo.src=url;await photo.decode();
+    if(id!==requestId)return;
+    if(!photo.naturalWidth||!photo.naturalHeight)throw Error();
+    source=photo;fileName=file.name.replace(/\.[^.]+$/,"")||"Panel";
+    $("fileName").textContent=file.name;$("fileMeta").textContent=photo.naturalWidth+" × "+photo.naturalHeight+" px";
+    update();
+  }catch(e){if(id===requestId)report("This image could not be opened. Try a JPEG, PNG or WebP photo.",true);}
+  finally{URL.revokeObjectURL(url);}
+}
+$("file").onchange=e=>{openPhoto(e.target.files[0]);e.target.value="";};
+$("stage").ondragover=e=>e.preventDefault();
+$("stage").ondrop=e=>{e.preventDefault();openPhoto(e.dataTransfer.files[0]);};
+function exportMesh(m,rgba,tone){
+  return new Promise((resolve,reject)=>{
+    const workerURL=URL.createObjectURL(new Blob(["\"use strict\";\n\"use strict\";\nconst PanelMesh = (() => {\n  function layout(size, aspect, thin, thick, pitch, shape=\"flat\", options={}) {\n    if (![\"flat\",\"half\",\"full\",\"cylinder\",\"ornament\"].includes(shape)) throw new Error(\"Choose a panel shape.\");\n    const wrap=shape===\"cylinder\"?options.wrap:shape===\"half\"?50:100;\n    if(!Number.isFinite(wrap)||wrap<1||wrap>100)throw new Error(\"Choose a wrap from 1 to 100%.\");\n    const angle=2*Math.PI*wrap/100, closed=wrap===100;\n    const radius = shape === \"flat\" ? 0 : size/2;\n    const width = shape === \"flat\" ? size : radius*angle;\n    const height = shape===\"ornament\"?size:width/aspect;\n    if (![size, height, thin, thick, pitch].every(Number.isFinite) || size < 5 || size > 300 || height < 1 || height > 300)\n      throw new Error(\"Choose dimensions from 5\u2013300 mm that give a panel height from 1\u2013300 mm.\");\n    if (thin < 0.2 || thin > 10 || thick > 15 || thick <= thin)\n      throw new Error(\"Use 0.2\u201310 mm for highlights and a larger shadow thickness up to 15 mm.\");\n    if (pitch <= 0) throw new Error(\"Choose a positive mesh spacing.\");\n    if(shape===\"ornament\")return ornamentLayout(size,thin,thick,pitch,options);\n    const columns = Math.max(shape === \"flat\" ? 1 : 12, Math.ceil(width/pitch));\n    const nx = columns + (shape!==\"flat\" && closed ? 0 : 1), ny = Math.ceil(height/pitch)+1;\n    const caps=shape===\"flat\"?{}:options;\n    const capThickness=caps.thickness??1.6;\n    const totalHeight=height+(caps.top?capThickness:0)+(caps.bottom?capThickness:0);\n    let triangles = shape === \"flat\" ? 2*(nx-1)*(ny-1) + 6*(nx+ny-2)\n      : 4*columns*ny + (!closed ? 4*(ny-1) : 0);\n    for(const end of [\"top\",\"bottom\"]){\n      if(!caps[end])continue;\n      const hole=caps[end+\"Hole\"]??0;\n      if(!Number.isFinite(capThickness)||capThickness<.2||capThickness>15)throw new Error(\"Choose a cap thickness from 0.2 to 15 mm.\");\n      if(!Number.isFinite(hole)||hole<0||hole>=size)throw new Error(\"The \"+end+\" opening must be smaller than the inner diameter. Use 0 for a solid cap.\");\n      if(end===\"bottom\" && hole && !closed){\n        const sine=Math.sin(Math.min(Math.PI,angle)/2);\n        const limit=size*sine/(1+sine);\n        if(hole>=limit)throw new Error(\"For this wrap, use a bottom opening smaller than \"+limit.toFixed(1)+\" mm.\");\n        const steps=Math.max(32,Math.ceil(radius/pitch));\n        triangles+=8*columns+16*steps+4;\n      }else triangles+=(hole?8:4)*columns+(!closed?8:0);\n    }\n    const bytes = 84 + 50*triangles;\n    if (bytes > 100000000) throw new Error(\"This mesh exceeds 100 MB. Use coarser spacing or reduce the width.\");\n    return {shape, size, radius, angle, closed, wrap, pitch, width, height, totalHeight, caps, capThickness, thin, thick, nx, ny, triangles, bytes};\n  }\n  function depth(r,g,b,thin,thick,tone) {\n    const luma = (0.2126*r + 0.7152*g + 0.0722*b)/255;\n    return thick - (thick-thin)*Math.pow(luma,1/tone);\n  }\n  function encode(m, rgba, tone) {\n    const {triangles,bytes} = m;\n    const buffer = new ArrayBuffer(bytes), out = new DataView(buffer);\n    out.setUint32(80, triangles, true);\n    let offset = 84;\n    function triple(x,y,z) {\n      for (const v of [x,y,z]) { out.setFloat32(offset,v,true); offset+=4; }\n    }\n    function facet(a,b,c) {\n      const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2];\n      const vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];\n      const x=uy*vz-uz*vy, y=uz*vx-ux*vz, z=ux*vy-uy*vx, length=Math.hypot(x,y,z);\n      triple(x/length,y/length,z/length);\n      for(const p of [a,b,c]) triple(p[0],p[1],p[2]);\n      offset+=2;\n    }\n    visitFaces(m,rgba,tone,facet);\n    return buffer;\n  }\n  function visitFaces(m,rgba,tone,facet) {\n    const {width,height,thin,thick,nx,ny}=m;\n    function point(i,j) {\n      const k=4*((ny-1-j)*nx+i);\n      return [i*width/(nx-1),j*height/(ny-1),depth(rgba[k],rgba[k+1],rgba[k+2],thin,thick,tone)];\n    }\n    if(m.shape===\"ornament\"){writeOrnament(m,rgba,tone,facet);return;}\n    if (m.shape !== \"flat\") {\n      writeCurvedWall(m,rgba,tone,facet);\n      return;\n    }\n    // Walk the perimeter counterclockwise as seen from the image side.\n    const centre=[width/2,height/2,0];\n    function closeEdge(a,b) {\n      const p=[a[0],a[1],0], q=[b[0],b[1],0];\n      facet(p,q,b); facet(p,b,a); facet(centre,q,p);\n    }\n    let lower=Array.from({length:nx},(_,i)=>point(i,0));\n    for(let j=0;j<ny-1;j++) {\n      const upper=Array.from({length:nx},(_,i)=>point(i,j+1));\n      for(let i=0;i<nx-1;i++) {\n        facet(lower[i],lower[i+1],upper[i+1],true); facet(lower[i],upper[i+1],upper[i],true);\n        if(j===0) closeEdge(lower[i],lower[i+1]);\n        if(j===ny-2) closeEdge(upper[i+1],upper[i]);\n      }\n      closeEdge(upper[0],lower[0]); closeEdge(lower[nx-1],upper[nx-1]);\n      lower=upper;\n    }\n  }\n  function writeCurvedWall(m,rgba,tone,facet) {\n    const {nx,ny,radius,height,angle,thin,thick}=m;\n    const full=m.closed, segments=full?nx:nx-1;\n    const directions=Array.from({length:nx},(_,i)=>{\n      const a=angle*(i/segments-.5);\n      return [Math.sin(a),-Math.cos(a)];\n    });\n    function row(j) {\n      const z=height*j/(ny-1)+(m.caps.bottom?m.capThickness:0);\n      return directions.map(([x,y],i)=>{\n        const k=4*((ny-1-j)*nx+i);\n        const outer=radius+depth(rgba[k],rgba[k+1],rgba[k+2],thin,thick,tone);\n        return {inside:[radius*x,radius*y,z], outside:[outer*x,outer*y,z]};\n      });\n    }\n    function quad(a,b,c,d,photo=false){ facet(a,b,c,photo); facet(a,c,d,photo); }\n    function cap(ring,end){\n      const top=end===\"top\",dz=(top?1:-1)*m.capThickness;\n      const hole=(m.caps[end+\"Hole\"]||0)/2;\n      if(!top && hole && !full){partialBase(m,ring,hole,facet);return;}\n      const face=top?facet:(a,b,c)=>facet(c,b,a);\n      const patch=(a,b,c,d)=>{face(a,b,c);face(a,c,d);};\n      const raised=p=>[p[0],p[1],p[2]+dz];\n      const section=ring.map((p,i)=>{\n        const h=[directions[i][0]*hole||0,directions[i][1]*hole||0,p.inside[2]];\n        return {o:p.outside,r:p.inside,h,O:raised(p.outside),R:raised(p.inside),H:raised(h)};\n      });\n      for(let i=0;i<segments;i++){\n        const a=section[i],b=section[(i+1)%nx];\n        patch(a.o,b.o,b.O,a.O);\n        patch(a.O,b.O,b.R,a.R);\n        if(hole){\n          patch(a.R,b.R,b.H,a.H);\n          patch(b.r,a.r,a.h,b.h);\n          patch(b.h,a.h,a.H,b.H);\n        }else{\n          face(a.R,b.R,a.H);face(b.r,a.r,a.h);\n        }\n      }\n      if(!full){\n        const a=section[0],b=section[nx-1];\n        patch(a.h,a.r,a.R,a.H);patch(a.r,a.o,a.O,a.R);\n        patch(b.r,b.h,b.H,b.R);patch(b.o,b.r,b.R,b.O);\n      }\n    }\n    let lower=row(0);\n    if(m.caps.bottom)cap(lower,\"bottom\");\n    for(let j=1;j<ny;j++){\n      const upper=row(j);\n      for(let i=0;i<segments;i++){\n        const next=(i+1)%nx;\n        const a=lower[i],b=lower[next],c=upper[next],d=upper[i];\n        quad(a.outside,b.outside,c.outside,d.outside,true);\n        quad(b.inside,a.inside,d.inside,c.inside);\n        if(j===1 && !m.caps.bottom) quad(a.inside,b.inside,b.outside,a.outside);\n        if(j===ny-1 && !m.caps.top) quad(d.outside,c.outside,c.inside,d.inside);\n      }\n      if(!full){\n        const left=lower[0],upLeft=upper[0],right=lower[nx-1],upRight=upper[nx-1];\n        quad(left.inside,left.outside,upLeft.outside,upLeft.inside);\n        quad(right.outside,right.inside,upRight.inside,upRight.outside);\n      }\n      lower=upper;\n    }\n    if(m.caps.top)cap(lower,\"top\");\n  }\n  // A partial cap carries a complete circular opening inside the sector.\n  function partialBase(m,ring,hole,facet){\n    const steps=Math.max(32,Math.ceil(m.radius/m.pitch));\n    const rim=ring.map(p=>p.inside), n=rim.length;\n    const first=rim[0],last=rim[n-1],z=first[2];\n    for(let k=1;k<=steps;k++)rim.push([last[0]*(1-k/steps),last[1]*(1-k/steps),z]);\n    for(let k=1;k<steps;k++)rim.push([first[0]*k/steps,first[1]*k/steps,z]);\n    const centreY=-m.radius/(1+Math.sin(Math.min(Math.PI,m.angle)/2));\n    const down=p=>[p[0],p[1],0];\n    const quad=(a,b,c,d)=>{facet(a,b,c);facet(a,c,d);};\n    const inner=rim.map(p=>{\n      const dx=p[0],dy=p[1]-centreY,k=hole/Math.hypot(dx,dy);\n      return [dx*k,centreY+dy*k,z];\n    });\n    for(let i=0;i<rim.length;i++){\n      const j=(i+1)%rim.length,a=rim[i],b=rim[j],p=inner[i],q=inner[j];\n      quad(a,b,q,p);quad(down(p),down(q),down(b),down(a));\n      quad(down(q),down(p),p,q);\n      if(i>=n-1){quad(down(a),down(b),b,a);continue;}\n      const u=ring[i].outside,v=ring[j].outside;\n      quad(down(u),down(v),v,u);quad(down(a),down(b),down(v),down(u));\n    }\n    const left=ring[0],right=ring[n-1];\n    quad(down(left.inside),down(left.outside),left.outside,left.inside);\n    quad(down(right.outside),down(right.inside),right.inside,right.outside);\n  }\n\n  function ornamentLayout(size,thin,thick,pitch,options){\n    const opening=options.teaHole??40, radius=size/2;\n    if(size<35 || !Number.isFinite(opening)||opening<5||opening>size-6)\n      throw new Error(\"Use a globe inner diameter of at least 35 mm and an opening from 5 mm to 6 mm below that diameter.\");\n    const neck=Math.min(7,radius*.24),eye=5.5,eyeDepth=2.2;\n    const start=Math.asin(opening/size),end=Math.PI-Math.asin(neck/radius);\n    const height=radius*(Math.cos(start)-Math.cos(end));\n    const totalHeight=height+2+eye*1.7;\n    const width=Math.PI*size;\n    const nx=8*Math.ceil(Math.max(32,width/pitch)/8);\n    const ny=1+Math.ceil(radius*(end-start)/pitch);\n    const archSegments=32, eyeSegments=archSegments+3;\n    const baseSteps=16, sideSteps=5;\n    // Shell, foot rim, closed inside crown, transition to the eye, then the eyelet.\n    const triangles=4*nx*(ny-1)+4*nx+4+8*eyeSegments-2+4*(baseSteps-1+2*(sideSteps-1));\n    const bytes=84+50*triangles;\n    if(bytes>100000000)throw new Error(\"Use coarser mesh spacing or a smaller ornament to stay under 100 MB.\");\n    return {shape:\"ornament\",size,radius,thin,thick,pitch,opening,start,end,height,totalHeight,width,nx,ny,\n      eye,eyeDepth,archSegments,baseSteps,sideSteps,caps:options,triangles,bytes};\n  }\n  function writeOrnament(m,rgba,tone,facet){\n    const {nx,ny,radius,start,end,eye,eyeDepth}=m;\n    const directions=Array.from({length:nx},(_,i)=>{\n      const angle=2*Math.PI*(i/nx-.5);\n      return [Math.sin(angle),-Math.cos(angle)];\n    });\n    const quad=(a,b,c,d,photo=false)=>{facet(a,b,c,photo);facet(a,c,d,photo);};\n    function row(j){\n      const phi=start+(end-start)*j/(ny-1),axis=-radius*Math.cos(phi);\n      const z=radius*(Math.cos(start)-Math.cos(phi)),r=radius*Math.sin(phi);\n      return directions.map(([x,y],i)=>{\n        const k=4*((ny-1-j)*nx+i),t=depth(rgba[k],rgba[k+1],rgba[k+2],m.thin,m.thick,tone);\n        const ro=Math.sqrt((radius+t)**2-axis**2);\n        return {outer:[ro*x,ro*y,z],inner:[r*x,r*y,z]};\n      });\n    }\n    let lower=row(0);\n    for(let j=1;j<ny;j++){\n      const upper=row(j);\n      for(let i=0;i<nx;i++){\n        const k=(i+1)%nx,a=lower[i],b=lower[k],c=upper[k],d=upper[i];\n        quad(a.outer,b.outer,c.outer,d.outer,true);\n        quad(b.inner,a.inner,d.inner,c.inner);\n        if(j===1)quad(a.inner,b.inner,b.outer,a.outer);\n      }\n      lower=upper;\n    }\n    // Loft the crown directly onto the rectangular underside of a vertical pierced eye.\n    const base=m.height+2,centreZ=base+.7*eye;\n    const corners=[[-eye,eyeDepth,base],[-eye,-eyeDepth,base],[eye,-eyeDepth,base],[eye,eyeDepth,base]];\n    const ceiling=[0,0,m.height];\n    for(let side=0;side<4;side++){\n      const a=corners[side],b=corners[(side+1)%4];\n      const first=nx/8+side*nx/4;\n      for(let k=0;k<nx/4;k++){\n        const i=(first+k)%nx,j=(i+1)%nx;\n        facet(lower[i].outer,lower[j].outer,a);\n        facet(lower[j].inner,lower[i].inner,ceiling);\n      }\n      facet(lower[(first+nx/4)%nx].outer,b,a);\n    }\n    const profile=[[-eye,base],[eye,base]];\n    for(let k=0;k<=m.archSegments;k++){\n      const t=k*Math.PI/m.archSegments;\n      profile.push([eye*Math.cos(t),centreZ+eye*Math.sin(t)]);\n    }\n    const loop=profile.map(([x,z])=>{\n      const angle=Math.atan2(z-centreZ,x),hx=2.8*Math.cos(angle),hz=centreZ+2.8*Math.sin(angle);\n      return {front:[x,-eyeDepth,z],back:[x,eyeDepth,z],innerFront:[hx,-eyeDepth,hz],innerBack:[hx,eyeDepth,hz]};\n    });\n    for(let i=0;i<loop.length;i++){\n      const a=loop[i],b=loop[(i+1)%loop.length];\n      // Subdivide the circular bore independently of the long, flat bottom edge.\n      const steps=i===0?m.baseSteps:(i===1||i===loop.length-1)?m.sideSteps:1;\n      const startAngle=Math.atan2(a.innerFront[2]-centreZ,a.innerFront[0]);\n      const finishAngle=Math.atan2(b.innerFront[2]-centreZ,b.innerFront[0]);\n      const sweep=(finishAngle-startAngle+2*Math.PI)%(2*Math.PI);\n      facet(a.front,b.front,b.innerFront);facet(b.back,a.back,b.innerBack);\n      let front=a.innerFront,back=a.innerBack;\n      for(let j=1;j<=steps;j++){\n        const angle=startAngle+sweep*j/steps;\n        const x=2.8*Math.cos(angle),z=centreZ+2.8*Math.sin(angle);\n        const f=j===steps?b.innerFront:[x,-eyeDepth,z],g=j===steps?b.innerBack:[x,eyeDepth,z];\n        facet(a.front,f,front);facet(a.back,back,g);\n        quad(front,f,g,back);front=f;back=g;\n      }\n      if(i!==0)quad(b.front,a.front,a.back,b.back);\n    }\n  }\n  return {layout,depth,encode,visitFaces};\n})();\nif (typeof module !== \"undefined\") module.exports = PanelMesh;\n\nself.onmessage = ({data}) => {\n  try {\n    const buffer=PanelMesh.encode(data.model,data.rgba,data.tone);\n    self.postMessage({buffer},[buffer]);\n  } catch (error) { self.postMessage({error:error.message}); }\n};\n"],{type:"text/javascript"}));
+    const worker=new Worker(workerURL); URL.revokeObjectURL(workerURL);
+    worker.onmessage=({data})=>{worker.terminate();data.error?reject(Error(data.error)):resolve(data.buffer);};
+    worker.onerror=()=>{worker.terminate();reject(Error("STL generation failed. Try a coarser mesh."));};
+    worker.postMessage({model:m,rgba,tone},[rgba.buffer]);
+  });
+}
+$("save").onclick=async()=>{
+  if(!model||busy)return;
+  const m=model,image=source,tone=Number($("tone").value);
+  const suffix=m.shape==="cylinder"?"cylinder-"+m.wrap+"pct-ID":m.shape+"-";
+  const name=fileName+"-"+suffix+m.size+"mm.stl";
+  busy=true;$("save").disabled=true;report("");
+  try{
+    let handle=null;
+    if(typeof window.showSaveFilePicker==="function"){
+      try{
+        handle=await window.showSaveFilePicker({suggestedName:name,startIn:"downloads",types:[{description:"STL mesh",accept:{"application/octet-stream":[".stl"]}}]});
+      }catch(e){
+        if(e.name==="AbortError"){report("Save cancelled.");return;}
+        if(!["SecurityError","NotAllowedError","NotSupportedError"].includes(e.name))throw e;
+      }
+    }
+    $("save").textContent="Building STL…";
+    const data=sample(m.nx,m.ny,image).data,buffer=await exportMesh(m,data,tone);
+    const blob=new Blob([buffer],{type:"application/octet-stream"});
+    if(handle){
+      const stream=await handle.createWritable();
+      try{await stream.write(blob);await stream.close();}catch(error){try{await stream.abort();}catch{}throw error;}
+      report("Saved "+handle.name);
+    }else{
+      const url=URL.createObjectURL(blob),a=document.createElement("a");
+      a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);report("STL sent to your browser’s downloads.");
+    }
+  }catch(e){report(e.message,true);}
+  finally{busy=false;$("save").disabled=!model;$("save").textContent="Download STL";}
+};
+new ResizeObserver(queueDraw).observe(stage);update();resetLight();
+</script>
+</body></html>

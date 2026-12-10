@@ -1,0 +1,33 @@
+# Secrets & environment files
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+secrets.*
+
+# Dependencies, virtual environments & build caches
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Note: `dist/` is intentionally NOT ignored because `Lithophane-Workbench/dist/`
+# currently holds the multi-file v1.4 static source files.
+
+# Local 3D model exports & saved photo presets
+*.stl
+Lithophane-*-preset*.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
